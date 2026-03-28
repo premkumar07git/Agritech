@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriTech AI - Smart Agriculture Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #4caf50;
+            --accent: #ff9800;
+            --dark: #1a1a2e;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            background: var(--dark);
+            color: white;
+        }
+
+        /* Hero Section with Background */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.8), rgba(26, 26, 46, 0.95)),
+                        url('/assets/background_image.avif') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--primary-light);
+            font-size: 32px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary-light);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.5);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #f57c00);
+            color: white;
+        }
+
+        /* Hero Content */
+        .hero-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .badge {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge i {
+            color: var(--accent);
+            margin-right: 8px;
+        }
+
+        .hero-title {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            max-width: 800px;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255,255,255,0.8);
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-large {
+            padding: 16px 40px;
+            font-size: 17px;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 60px;
+            background: linear-gradient(180deg, #16213e, var(--dark));
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 18px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-light);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(76,175,80,0.2), rgba(76,175,80,0.05));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: var(--primary-light);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* Stats */
+        .stats {
+            padding: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .stat h2 {
+            font-size: 48px;
+            font-weight: 800;
+        }
+
+        .stat p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 100px 60px;
+            text-align: center;
+            background: var(--dark);
+        }
+
+        .cta-box {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 60px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-box h2 {
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        .cta-box p {
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 30px 60px;
+            background: #0d0d1a;
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            .hero-title {
+                font-size: 32px;
+            }
+            .hero-subtitle {
+                font-size: 16px;
+            }
+            .features, .cta {
+                padding: 60px 20px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .nav-links {
+                gap: 10px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate {
+            animation: fadeUp 0.8s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; opacity: 0; }
+        .delay-2 { animation-delay: 0.4s; opacity: 0; }
+        .delay-3 { animation-delay: 0.6s; opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <nav class="navbar">
+            <a href="/" class="logo">
+                <i class="fas fa-seedling"></i>
+                AgriTech AI
+            </a>
+            <div class="nav-links" id="nav-links">
+                <a href="/login" class="btn btn-outline">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a href="/signup" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </a>
+            </div>
+        </nav>
+
+        <div class="hero-content">
+            <div class="badge animate">
+                <i class="fas fa-bolt"></i> AI-Powered Agriculture Platform
+            </div>
+
+            <h1 class="hero-title animate delay-1">
+                Smart Farming with <span>Artificial Intelligence</span>
+            </h1>
+
+            <p class="hero-subtitle animate delay-2">
+                Predict crop yields, get crop recommendations, classify soil types,
+                and detect plant diseases & pests using advanced AI models.
+            </p>
+
+            <div class="hero-buttons animate delay-3">
+                <a href="/signup" class="btn btn-primary btn-large">
+                    <i class="fas fa-rocket"></i> Get Started Free
+                </a>
+                <a href="/login" class="btn btn-outline btn-large">
+                    <i class="fas fa-play-circle"></i> Explore Dashboard
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="section-header">
+            <h2>Powerful AI Features</h2>
+            <p>5 Machine Learning models to transform your farming decisions</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Crop Yield Prediction</h3>
+                <p>Predict crop yield based on rainfall, temperature, fertilizer, and environmental factors using XGBoost.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+                <h3>Crop Recommendation</h3>
+                <p>Get intelligent crop recommendations based on NPK sensor values, soil type and weather conditions.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-mountain"></i></div>
+                <h3>Soil Classification</h3>
+                <p>Upload soil images to classify into 7 types: Alluvial, Black, Clay, Laterite, Red, Sand, Silt.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-virus"></i></div>
+                <h3>Disease Detection</h3>
+                <p>Detect plant diseases from leaf images including Corn Rust, Potato Blight, Tomato Bacterial Spot.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bug"></i></div>
+                <h3>Pest Detection</h3>
+                <p>Identify pests using YOLOv8 object detection - Aphids, Fruit Flies, Scale Insects.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                <h3>AgriBot Assistant</h3>
+                <p>Chat with AI assistant for personalized farming advice and treatment recommendations.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat">
+                <h2>5+</h2>
+                <p>AI Models</p>
+            </div>
+            <div class="stat">
+                <h2>7</h2>
+                <p>Soil Types</p>
+            </div>
+            <div class="stat">
+                <h2>27+</h2>
+                <p>Crop Varieties</p>
+            </div>
+            <div class="stat">
+                <h2>99%</h2>
+                <p>Accuracy</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-box">
+            <h2>Ready to Transform Your Farming?</h2>
+            <p>Join thousands of farmers using AI to make smarter agricultural decisions.</p>
+            <a href="/signup" class="btn btn-accent btn-large">
+                <i class="fas fa-arrow-right"></i> Create Free Account
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 AgriTech AI Platform. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // If logged in, show Dashboard button instead
+        if (localStorage.getItem("agritech_token")) {
+            document.getElementById("nav-links").innerHTML = `
+                <a href="/dashboard" class="btn btn-primary">
+                    <i class="fas fa-th-large"></i> Go to Dashboard
+                </a>
+            `;
+        }
+    </script>
+
+</body>
+</html>

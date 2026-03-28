@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AgriTech AI Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-seedling"></i> AgriTech AI</h2>
+                <span>Smart Agriculture Platform</span>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" data-section="section-home" onclick="showSection('section-home')">
+                    <span class="icon"><i class="fas fa-home"></i></span>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-section="section-crop-yield" onclick="showSection('section-crop-yield')">
+                    <span class="icon"><i class="fas fa-chart-line"></i></span>
+                    Crop Yield Prediction
+                </div>
+                <div class="nav-item" data-section="section-crop-recommend" onclick="showSection('section-crop-recommend')">
+                    <span class="icon"><i class="fas fa-leaf"></i></span>
+                    Crop Recommendation
+                </div>
+                <div class="nav-item" data-section="section-soil" onclick="showSection('section-soil')">
+                    <span class="icon"><i class="fas fa-mountain"></i></span>
+                    Soil Classification
+                </div>
+                <div class="nav-item" data-section="section-disease" onclick="showSection('section-disease')">
+                    <span class="icon"><i class="fas fa-virus"></i></span>
+                    Disease Detection
+                </div>
+                <div class="nav-item" data-section="section-pest" onclick="showSection('section-pest')">
+                    <span class="icon"><i class="fas fa-bug"></i></span>
+                    Pest Detection
+                </div>
+                <div class="nav-item" onclick="window.location.href='/results'" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                    <span class="icon"><i class="fas fa-robot"></i></span>
+                    AgriBot Chat
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="user-display">User</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Home Section -->
+            <section id="section-home" class="section active">
+                <div class="page-header">
+                    <h1>Welcome to AgriTech AI Platform</h1>
+                    <p>AI-powered predictions for smarter agriculture</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="showSection('section-crop-yield')">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <h3>Crop Yield Prediction</h3>
+                        <p>Predict crop yield based on environmental factors</p>
+                    </div>
+                    <div class="stat-card" onclick="showSection('section-crop-recommend')">
+                        <div class="stat-icon"><i class="fas fa-leaf"></i></div>
+                        <h3>Crop Recommendation</h3>
+                        <p>Get recommended crops based on NPK sensor data</p>
+                    </div>
+                    <div class="stat-card" onclick="showSection('section-soil')">
+                        <div class="stat-icon"><i class="fas fa-mountain"></i></div>
+                        <h3>Soil Classification</h3>
+                        <p>Classify soil type from image (7 classes)</p>
+                    </div>
+                    <div class="stat-card" onclick="showSection('section-disease')">
+                        <div class="stat-icon"><i class="fas fa-virus"></i></div>
+                        <h3>Disease Detection</h3>
+                        <p>Detect plant diseases from leaf images</p>
+                    </div>
+                    <div class="stat-card" onclick="showSection('section-pest')">
+                        <div class="stat-icon"><i class="fas fa-bug"></i></div>
+                        <h3>Pest Detection</h3>
+                        <p>Detect and identify pests using YOLOv8</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crop Yield Prediction Section -->
+            <section id="section-crop-yield" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-chart-line"></i> Crop Yield Prediction</h1>
+                    <p>Predict crop yield based on agricultural and environmental parameters</p>
+                </div>
+
+                <div class="card">
+                    <h3>Enter Prediction Parameters</h3>
+                    <form id="form-yield" onsubmit="predictCropYield(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="yield-crop">Crop</label>
+                                <select id="yield-crop" required>
+                                    <option value="">Select Crop</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-year">Crop Year</label>
+                                <input type="number" id="yield-year" required placeholder="e.g., 2024" min="1990" max="2030">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="yield-season">Season</label>
+                                <select id="yield-season" required>
+                                    <option value="">Select Season</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-state">State</label>
+                                <select id="yield-state" required>
+                                    <option value="">Select State</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="yield-area">Area (hectares)</label>
+                                <input type="number" id="yield-area" required placeholder="e.g., 1000" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-rainfall">Annual Rainfall (mm)</label>
+                                <input type="number" id="yield-rainfall" required placeholder="e.g., 1200" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-fertilizer">Fertilizer (kg)</label>
+                                <input type="number" id="yield-fertilizer" required placeholder="e.g., 5000" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="yield-pesticide">Pesticide (kg)</label>
+                                <input type="number" id="yield-pesticide" required placeholder="e.g., 100" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-avg-temp">Avg Temperature (C)</label>
+                                <input type="number" id="yield-avg-temp" required placeholder="e.g., 25" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="yield-max-temp">Max Temperature (C)</label>
+                                <input type="number" id="yield-max-temp" required placeholder="e.g., 35" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="yield-min-temp">Min Temperature (C)</label>
+                                <input type="number" id="yield-min-temp" required placeholder="e.g., 15" step="0.01">
+                            </div>
+                            <div class="form-group" style="display:flex; align-items:flex-end;">
+                                <button type="submit" id="btn-yield" class="btn btn-primary">
+                                    <i class="fas fa-calculator"></i> Predict Yield
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div id="result-yield" class="result-panel">
+                        <h4><i class="fas fa-check-circle"></i> Prediction Result</h4>
+                        <div class="result-value"></div>
+                        <div class="result-details"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crop Recommendation Section -->
+            <section id="section-crop-recommend" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-leaf"></i> Crop Recommendation</h1>
+                    <p>Get recommended crops based on soil NPK values and environmental conditions</p>
+                </div>
+
+                <div class="card">
+                    <h3>Enter NPK Sensor & Environmental Data</h3>
+                    <form id="form-npk" onsubmit="predictCrop(event)">
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="npk-nitrogen">Nitrogen (N)</label>
+                                <input type="number" id="npk-nitrogen" required placeholder="e.g., 50" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-phosphorus">Phosphorus (P)</label>
+                                <input type="number" id="npk-phosphorus" required placeholder="e.g., 60" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-potassium">Potassium (K)</label>
+                                <input type="number" id="npk-potassium" required placeholder="e.g., 40" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="npk-temperature">Temperature (C)</label>
+                                <input type="number" id="npk-temperature" required placeholder="e.g., 25" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-humidity">Humidity (%)</label>
+                                <input type="number" id="npk-humidity" required placeholder="e.g., 70" step="0.01" min="0" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-ph">pH Value</label>
+                                <input type="number" id="npk-ph" required placeholder="e.g., 6.5" step="0.01" min="0" max="14">
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label for="npk-rainfall">Rainfall (mm)</label>
+                                <input type="number" id="npk-rainfall" required placeholder="e.g., 100" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-soil-type">Soil Type</label>
+                                <select id="npk-soil-type" required>
+                                    <option value="">Select Soil Type</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="npk-variety">Variety</label>
+                                <select id="npk-variety" required>
+                                    <option value="">Select Variety</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-npk" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Recommend Crop
+                        </button>
+                    </form>
+
+                    <div id="result-npk" class="result-panel">
+                        <h4><i class="fas fa-check-circle"></i> Recommended Crop</h4>
+                        <div class="result-value"></div>
+                        <div class="result-details"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Soil Classification Section -->
+            <section id="section-soil" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-mountain"></i> Soil Classification</h1>
+                    <p>Upload a soil image to classify its type (7 soil classes)</p>
+                </div>
+
+                <div class="card">
+                    <h3>Upload Soil Image</h3>
+
+                    <div class="file-upload" id="dropzone-soil">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="file-hint">PNG, JPG up to 10MB</p>
+                        <p class="file-name"></p>
+                        <input type="file" id="file-soil" accept="image/*">
+                    </div>
+
+                    <div id="preview-soil" class="image-preview"></div>
+
+                    <button type="button" id="btn-soil" class="btn btn-primary" data-label="Classify Soil"
+                            onclick="predictImage('soil', 'file-soil', 'result-soil', 'btn-soil')">
+                        <i class="fas fa-microscope"></i> Classify Soil
+                    </button>
+
+                    <div id="result-soil" class="result-panel">
+                        <h4><i class="fas fa-check-circle"></i> Classification Result</h4>
+                        <div class="result-value"></div>
+                        <div class="result-details"></div>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3><i class="fas fa-info-circle"></i> Supported Soil Types</h3>
+                    <div class="info-grid">
+                        <span class="info-tag">Alluvial Soil</span>
+                        <span class="info-tag">Black Soil</span>
+                        <span class="info-tag">Clay Soil</span>
+                        <span class="info-tag">Laterite Soil</span>
+                        <span class="info-tag">Red Soil</span>
+                        <span class="info-tag">Sand</span>
+                        <span class="info-tag">Silt</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Disease Detection Section -->
+            <section id="section-disease" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-virus"></i> Plant Disease Detection</h1>
+                    <p>Upload a plant leaf image to detect diseases</p>
+                </div>
+
+                <div class="card">
+                    <h3>Upload Plant Leaf Image</h3>
+
+                    <div class="file-upload" id="dropzone-disease">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="file-hint">PNG, JPG up to 10MB</p>
+                        <p class="file-name"></p>
+                        <input type="file" id="file-disease" accept="image/*">
+                    </div>
+
+                    <div id="preview-disease" class="image-preview"></div>
+
+                    <button type="button" id="btn-disease" class="btn btn-primary" data-label="Detect Disease"
+                            onclick="predictImage('disease', 'file-disease', 'result-disease', 'btn-disease')">
+                        <i class="fas fa-stethoscope"></i> Detect Disease
+                    </button>
+
+                    <div id="result-disease" class="result-panel">
+                        <h4><i class="fas fa-check-circle"></i> Detection Result</h4>
+                        <div class="result-value"></div>
+                        <div class="result-details"></div>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3><i class="fas fa-info-circle"></i> Detectable Diseases</h3>
+                    <div class="info-grid">
+                        <span class="info-tag disease">Corn - Common Rust</span>
+                        <span class="info-tag disease">Potato - Early Blight</span>
+                        <span class="info-tag disease">Tomato - Bacterial Spot</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pest Detection Section -->
+            <section id="section-pest" class="section">
+                <div class="page-header">
+                    <h1><i class="fas fa-bug"></i> Pest Detection</h1>
+                    <p>Upload an image to detect and identify pests using YOLOv8</p>
+                </div>
+
+                <div class="card">
+                    <h3>Upload Image for Pest Detection</h3>
+
+                    <div class="file-upload" id="dropzone-pest">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="file-hint">PNG, JPG up to 10MB</p>
+                        <p class="file-name"></p>
+                        <input type="file" id="file-pest" accept="image/*">
+                    </div>
+
+                    <div id="preview-pest" class="image-preview"></div>
+
+                    <button type="button" id="btn-pest" class="btn btn-primary" data-label="Detect Pests"
+                            onclick="predictImage('pest', 'file-pest', 'result-pest', 'btn-pest')">
+                        <i class="fas fa-search"></i> Detect Pests
+                    </button>
+
+                    <div id="result-pest" class="result-panel">
+                        <h4><i class="fas fa-check-circle"></i> Detection Result</h4>
+                        <div class="result-value"></div>
+                        <div class="result-details"></div>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h3><i class="fas fa-info-circle"></i> Detectable Pests</h3>
+                    <div class="info-grid">
+                        <span class="info-tag pest">Aphid</span>
+                        <span class="info-tag pest">Fruit Fly</span>
+                        <span class="info-tag pest">Scale Insect</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Check authentication
+        requireAuth();
+
+        // Display username
+        document.getElementById("user-display").textContent =
+            localStorage.getItem("agritech_user") || "User";
+
+        // Load dropdown options
+        loadDashboardOptions();
+
+        // Setup file upload zones
+        setupFileUpload("dropzone-soil", "file-soil");
+        setupFileUpload("dropzone-disease", "file-disease");
+        setupFileUpload("dropzone-pest", "file-pest");
+
+        // Image preview functionality
+        function setupImagePreview(fileInputId, previewId) {
+            const fileInput = document.getElementById(fileInputId);
+            const preview = document.getElementById(previewId);
+
+            fileInput.addEventListener("change", function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+
+        setupImagePreview("file-soil", "preview-soil");
+        setupImagePreview("file-disease", "preview-disease");
+        setupImagePreview("file-pest", "preview-pest");
+    </script>
+</body>
+</html>

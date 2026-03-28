@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results & AgriBot - AgriTech AI Platform</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Results Page Layout */
+        .results-page {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            min-height: 100vh;
+            background: var(--bg-dark);
+        }
+
+        /* Left Panel - Results Summary */
+        .results-panel {
+            padding: 24px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .results-header h1 {
+            color: var(--primary-light);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Result Cards Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-card.empty {
+            opacity: 0.5;
+            border-style: dashed;
+        }
+
+        .result-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .result-card-icon.yield { background: rgba(76, 175, 80, 0.2); color: #4caf50; }
+        .result-card-icon.crop { background: rgba(139, 195, 74, 0.2); color: #8bc34a; }
+        .result-card-icon.soil { background: rgba(121, 85, 72, 0.2); color: #8d6e63; }
+        .result-card-icon.disease { background: rgba(244, 67, 54, 0.2); color: #ef5350; }
+        .result-card-icon.pest { background: rgba(255, 152, 0, 0.2); color: #ffa726; }
+
+        .result-card-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .result-card-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .result-card-details {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .result-card-details div {
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--primary-light);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Right Panel - Chatbot */
+        .chatbot-panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            height: 100vh;
+        }
+
+        .chatbot-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chatbot-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .chatbot-info h2 {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .chatbot-info span {
+            font-size: 12px;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chatbot-info span::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background: rgba(46, 125, 50, 0.2);
+            border: 1px solid rgba(46, 125, 50, 0.3);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: var(--bg-input);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.typing {
+            display: flex;
+            gap: 6px;
+            padding: 16px 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        /* Quick Suggestions */
+        .suggestions {
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .suggestion-btn {
+            background: rgba(46, 125, 50, 0.15);
+            border: 1px solid rgba(46, 125, 50, 0.3);
+            color: var(--primary-light);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .suggestion-btn:hover {
+            background: rgba(46, 125, 50, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* Chat Input */
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 14px 20px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-light);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(46, 125, 50, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Context Indicator */
+        .context-indicator {
+            padding: 10px 20px;
+            background: rgba(255, 152, 0, 0.1);
+            border-top: 1px solid rgba(255, 152, 0, 0.2);
+            font-size: 12px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .context-indicator i {
+            font-size: 14px;
+        }
+
+        /* No Results State */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-results i {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .no-results h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .results-page {
+                grid-template-columns: 1fr;
+            }
+
+            .chatbot-panel {
+                height: auto;
+                min-height: 500px;
+            }
+
+            .results-panel {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        /* Scrollbar */
+        .chat-messages::-webkit-scrollbar,
+        .results-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track,
+        .results-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb,
+        .results-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="results-page">
+        <!-- Left Panel - Results Summary -->
+        <div class="results-panel">
+            <div class="results-header">
+                <h1><i class="fas fa-chart-pie"></i> Prediction Results</h1>
+                <button class="back-btn" onclick="window.location.href='/dashboard'">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+            </div>
+
+            <div class="results-grid" id="results-grid">
+                <!-- Crop Yield Card -->
+                <div class="result-card" id="card-crop-yield">
+                    <div class="result-card-header">
+                        <div class="result-card-icon yield"><i class="fas fa-chart-line"></i></div>
+                        <div>
+                            <div class="result-card-title">Crop Yield Prediction</div>
+                            <div class="result-card-value" id="value-crop-yield">--</div>
+                        </div>
+                    </div>
+                    <div class="result-card-details" id="details-crop-yield">
+                        <div><span>Status</span><span>No prediction yet</span></div>
+                    </div>
+                </div>
+
+                <!-- Crop Recommendation Card -->
+                <div class="result-card" id="card-crop-recommend">
+                    <div class="result-card-header">
+                        <div class="result-card-icon crop"><i class="fas fa-leaf"></i></div>
+                        <div>
+                            <div class="result-card-title">Recommended Crop</div>
+                            <div class="result-card-value" id="value-crop-recommend">--</div>
+                        </div>
+                    </div>
+                    <div class="result-card-details" id="details-crop-recommend">
+                        <div><span>Status</span><span>No prediction yet</span></div>
+                    </div>
+                </div>
+
+                <!-- Soil Classification Card -->
+                <div class="result-card" id="card-soil">
+                    <div class="result-card-header">
+                        <div class="result-card-icon soil"><i class="fas fa-mountain"></i></div>
+                        <div>
+                            <div class="result-card-title">Soil Classification</div>
+                            <div class="result-card-value" id="value-soil">--</div>
+                        </div>
+                    </div>
+                    <div class="result-card-details" id="details-soil">
+                        <div><span>Status</span><span>No prediction yet</span></div>
+                    </div>
+                    <div class="confidence-bar"><div class="confidence-fill" id="conf-soil" style="width: 0%"></div></div>
+                </div>
+
+                <!-- Disease Detection Card -->
+                <div class="result-card" id="card-disease">
+                    <div class="result-card-header">
+                        <div class="result-card-icon disease"><i class="fas fa-virus"></i></div>
+                        <div>
+                            <div class="result-card-title">Disease Detection</div>
+                            <div class="result-card-value" id="value-disease">--</div>
+                        </div>
+                    </div>
+                    <div class="result-card-details" id="details-disease">
+                        <div><span>Status</span><span>No prediction yet</span></div>
+                    </div>
+                    <div class="confidence-bar"><div class="confidence-fill" id="conf-disease" style="width: 0%"></div></div>
+                </div>
+
+                <!-- Pest Detection Card -->
+                <div class="result-card" id="card-pest">
+                    <div class="result-card-header">
+                        <div class="result-card-icon pest"><i class="fas fa-bug"></i></div>
+                        <div>
+                            <div class="result-card-title">Pest Detection</div>
+                            <div class="result-card-value" id="value-pest">--</div>
+                        </div>
+                    </div>
+                    <div class="result-card-details" id="details-pest">
+                        <div><span>Status</span><span>No prediction yet</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-results" id="no-results" style="display: none;">
+                <i class="fas fa-seedling"></i>
+                <h3>No Predictions Yet</h3>
+                <p>Go to the dashboard to make predictions. Results will appear here.</p>
+            </div>
+        </div>
+
+        <!-- Right Panel - Chatbot -->
+        <div class="chatbot-panel">
+            <div class="chatbot-header">
+                <div class="chatbot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="chatbot-info">
+                    <h2>AgriBot</h2>
+                    <span>Online - Ready to help</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    Hello! I'm AgriBot, your AI agricultural assistant. I can see your prediction results and help you with personalized farming advice. What would you like to know?
+                </div>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+                <button class="suggestion-btn" onclick="askSuggestion(this)">How can I improve my yield?</button>
+                <button class="suggestion-btn" onclick="askSuggestion(this)">What fertilizer should I use?</button>
+                <button class="suggestion-btn" onclick="askSuggestion(this)">Best practices for my soil type</button>
+            </div>
+
+            <div class="context-indicator" id="context-indicator" style="display: none;">
+                <i class="fas fa-brain"></i>
+                <span>AgriBot has context from <strong id="context-count">0</strong> predictions</span>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <input type="text" class="chat-input" id="chat-input"
+                           placeholder="Ask about your crops, soil, pests..."
+                           onkeypress="handleKeyPress(event)">
+                    <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Check authentication
+        requireAuth();
+
+        // ═══════════════════════════════════════════════════════════════
+        // PREDICTION CONTEXT (uses loadPredictions from app.js)
+        // ═══════════════════════════════════════════════════════════════
+
+        // Get predictions as context for chatbot
+        function getPredictionContext() {
+            const predictions = loadPredictions();
+            const context = {};
+            let count = 0;
+
+            if (predictions.crop_yield) {
+                context.crop_yield = predictions.crop_yield;
+                count++;
+            }
+            if (predictions.crop_recommendation) {
+                context.crop_recommendation = predictions.crop_recommendation;
+                count++;
+            }
+            if (predictions.soil_classification) {
+                context.soil_classification = predictions.soil_classification;
+                count++;
+            }
+            if (predictions.disease_detection) {
+                context.disease_detection = predictions.disease_detection;
+                count++;
+            }
+            if (predictions.pest_detection) {
+                context.pest_detection = predictions.pest_detection;
+                count++;
+            }
+
+            return { context: Object.keys(context).length > 0 ? context : null, count };
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // UI UPDATES
+        // ═══════════════════════════════════════════════════════════════
+
+        function updateResultCards() {
+            const predictions = loadPredictions();
+            let hasAny = false;
+
+            // Crop Yield
+            if (predictions.crop_yield) {
+                hasAny = true;
+                const cy = predictions.crop_yield;
+                document.getElementById('value-crop-yield').textContent = cy.prediction || '--';
+                document.getElementById('details-crop-yield').innerHTML = `
+                    <div><span>Crop</span><span>${cy.crop || 'N/A'}</span></div>
+                    <div><span>Season</span><span>${cy.season || 'N/A'}</span></div>
+                    <div><span>State</span><span>${cy.state || 'N/A'}</span></div>
+                `;
+                document.getElementById('card-crop-yield').classList.remove('empty');
+            }
+
+            // Crop Recommendation
+            if (predictions.crop_recommendation) {
+                hasAny = true;
+                const cr = predictions.crop_recommendation;
+                document.getElementById('value-crop-recommend').textContent = cr.prediction || '--';
+                document.getElementById('details-crop-recommend').innerHTML = `
+                    <div><span>Soil Type</span><span>${cr.soil_type || 'N/A'}</span></div>
+                    <div><span>NPK</span><span>N:${cr.nitrogen || 0} P:${cr.phosphorus || 0} K:${cr.potassium || 0}</span></div>
+                    <div><span>pH</span><span>${cr.ph_value || 'N/A'}</span></div>
+                `;
+                document.getElementById('card-crop-recommend').classList.remove('empty');
+            }
+
+            // Soil Classification
+            if (predictions.soil_classification) {
+                hasAny = true;
+                const sc = predictions.soil_classification;
+                document.getElementById('value-soil').textContent = sc.prediction || '--';
+                document.getElementById('details-soil').innerHTML = `
+                    <div><span>Confidence</span><span>${sc.confidence || 0}%</span></div>
+                `;
+                document.getElementById('conf-soil').style.width = (sc.confidence || 0) + '%';
+                document.getElementById('card-soil').classList.remove('empty');
+            }
+
+            // Disease Detection
+            if (predictions.disease_detection) {
+                hasAny = true;
+                const dd = predictions.disease_detection;
+                document.getElementById('value-disease').textContent = dd.prediction || '--';
+                document.getElementById('details-disease').innerHTML = `
+                    <div><span>Confidence</span><span>${dd.confidence || 0}%</span></div>
+                `;
+                document.getElementById('conf-disease').style.width = (dd.confidence || 0) + '%';
+                document.getElementById('card-disease').classList.remove('empty');
+            }
+
+            // Pest Detection
+            if (predictions.pest_detection) {
+                hasAny = true;
+                const pd = predictions.pest_detection;
+                document.getElementById('value-pest').textContent = pd.prediction || '--';
+                const detections = pd.detections || [];
+                let pestList = detections.map(d => `${d.pest} (${d.confidence}%)`).join(', ') || 'None';
+                document.getElementById('details-pest').innerHTML = `
+                    <div><span>Total</span><span>${pd.total_detections || 0} detected</span></div>
+                    <div><span>Pests</span><span style="font-size:11px">${pestList}</span></div>
+                `;
+                document.getElementById('card-pest').classList.remove('empty');
+            }
+
+            // Update context indicator
+            const { count } = getPredictionContext();
+            if (count > 0) {
+                document.getElementById('context-indicator').style.display = 'flex';
+                document.getElementById('context-count').textContent = count;
+            }
+
+            // Show/hide no results message
+            document.getElementById('no-results').style.display = hasAny ? 'none' : 'block';
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // CHATBOT FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+
+        function addMessage(text, sender) {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const messagesDiv = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot typing';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Disable send button
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = true;
+
+            // Show typing indicator
+            addTypingIndicator();
+
+            // Get context from predictions
+            const { context } = getPredictionContext();
+
+            try {
+                const res = await fetch(API_BASE + '/api/chat', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        message: message,
+                        context: context
+                    })
+                });
+
+                const data = await res.json();
+
+                removeTypingIndicator();
+
+                if (res.ok && data.bot) {
+                    addMessage(data.bot, 'bot');
+
+                    // Update suggestions if provided
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        updateSuggestions(data.suggestions);
+                    }
+                } else {
+                    // Show error detail from API
+                    const errorMsg = data.detail || data.message || 'Sorry, I encountered an error. Please try again.';
+                    addMessage(errorMsg, 'bot');
+                    console.error('Chat API error:', data);
+                }
+            } catch (err) {
+                removeTypingIndicator();
+                addMessage('Network error. Please check your connection.', 'bot');
+                console.error('Chat network error:', err);
+            }
+
+            sendBtn.disabled = false;
+            input.focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function askSuggestion(btn) {
+            document.getElementById('chat-input').value = btn.textContent;
+            sendMessage();
+        }
+
+        function updateSuggestions(suggestions) {
+            const container = document.getElementById('suggestions');
+            container.innerHTML = suggestions.map(s =>
+                `<button class="suggestion-btn" onclick="askSuggestion(this)">${s}</button>`
+            ).join('');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // INITIALIZE
+        // ═══════════════════════════════════════════════════════════════
+
+        // Update result cards on page load
+        updateResultCards();
+
+        // Load initial suggestions based on context
+        async function loadInitialSuggestions() {
+            const { context } = getPredictionContext();
+            try {
+                const res = await fetch(API_BASE + '/api/chat/suggestions', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ context })
+                });
+                const data = await res.json();
+                if (data.success && data.suggestions) {
+                    updateSuggestions(data.suggestions);
+                }
+            } catch (err) {
+                console.log('Could not load suggestions');
+            }
+        }
+
+        loadInitialSuggestions();
+
+        // Focus input on load
+        document.getElementById('chat-input').focus();
+    </script>
+</body>
+</html>
